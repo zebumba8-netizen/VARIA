@@ -15,8 +15,21 @@ jobs:
         with:
           flutter-version: '3.22.0'
           channel: 'stable'
-      - name: Create Android Folder - THIS FIXES THE ERROR
+      - name: Create Android Folder
         run: flutter create . --project-name varia --org com.varia.app
+      - name: Fix Test File
+        run: |
+          mkdir -p test
+          cat > test/widget_test.dart << 'EOF'
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:varia/main.dart';
+          void main() {
+            testWidgets('VARIA app loads', (WidgetTester tester) async {
+              await tester.pumpWidget(const VariaApp());
+              expect(find.text('VARIA'), findsOneWidget);
+            });
+          }
+          EOF
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --release
